@@ -1,0 +1,37 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([缺页异常或内核拷贝]) --> B{{"地址和访问权限有效？"}}
+    B -->|否| C([返回ERR])
+    B -->|是| D[查找页表项，按需分配二级页表]
+    D -->|分配失败| C
+    D -->|成功| E{{"页已在内存中？"}}
+    E -->|是| F([返回0])
+    E -->|否| G{{"候选表已满或空闲页栈为空？"}}
+    G -->|是| H[采样访问位，将脏页移出候选表并保留映射]
+    H --> J{{"候选表有空位且有空闲页框？"}}
+    G -->|否| J
+    J -->|是| I[从空闲页栈取页框]
+    J -->|否| K{{"有可淘汰的干净页？"}}
+    K -->|否| T([返回ERR])
+    K -->|是| L[按局部近似LRU选取干净页，撤销映射并复用页框]
+    L --> M[将页框清零，按需读入映像中对应的字节]
+    I --> M
+    M --> N{{"调入成功？"}}
+    N -->|否| O([归还页框，返回ERR])
+    N -->|是| P([填写页表项，登记驻留页，返回0])
+    class A,F,P term
+    class B,E,G,J,K,N cond
+    class C,T,O err
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26

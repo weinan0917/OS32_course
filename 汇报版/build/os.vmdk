@@ -1,0 +1,12 @@
+# Disk DescriptorFile
+version=1
+CID=51534f32
+parentCID=ffffffff
+createType="monolithicFlat"
+
+RW 65536 FLAT "os-flat.vmdk" 0
+
+ddb.adapterType = "ide"
+ddb.geometry.cylinders = "65"
+ddb.geometry.heads = "16"
+ddb.geometry.sectors = "63"

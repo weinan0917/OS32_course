@@ -1,0 +1,38 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([BIOS将MBR读入0x7c00]) --> B[保存启动盘号，将loader读入0x8000]
+    B --> C[取E820内存分布表，从LBA 9读内核到0x10000]
+    C --> D[开启A20，加载GDT，置CR0的PE位]
+    D --> E[进入保护模式，将内核加载到0x100000]
+    E --> F[设置启动栈，调用kmain]
+    F --> G[初始化串口、中断、时钟、空闲页栈和分页]
+    G --> H[建立0号进程，挂载文件系统，读/etc/inittab]
+    H --> I{{"创建1号进程成功？"}}
+    I -->|否| J([停机])
+    I -->|是| K[调度到init，取下一个测试程序]
+    K --> L{{"子进程创建成功？"}}
+    L -->|是| M[等待子进程退出]
+    L -->|否| N[输出错误码]
+    M --> O{{"退出码为0？"}}
+    O -->|否| N
+    O -->|是| P[通过数加1]
+    P --> Q{{"已运行完六项测试？"}}
+    N --> Q
+    Q -->|否| K
+    Q -->|是| R([输出结果，init退出，运行idle])
+    class A,R term
+    class I,L,O,Q cond
+    class N,J err
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26

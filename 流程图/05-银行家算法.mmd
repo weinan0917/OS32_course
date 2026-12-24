@@ -1,0 +1,33 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([按三类资源的申请量调用银行家算法]) --> B{{"超过剩余需求量？"}}
+    B -->|是| C([返回ERR])
+    B -->|否| D{{"可用量足够？"}}
+    D -->|否| E([返回AGAIN])
+    D -->|是| F[试分配，扣减可用量，增加已分配量]
+    F --> G[将剩余可用量拷贝到work]
+    G --> H[扫描未完成进程，比较剩余需求量与work]
+    H --> I{{"有进程的各项需求均可满足？"}}
+    I -->|是| J[将该进程的已分配量加回work]
+    J --> K[标记该进程已完成]
+    K --> L{{"全部完成？"}}
+    L -->|否| H
+    L -->|是| M([保留本次分配，返回0])
+    I -->|否| N[撤销试分配，恢复原可用量和已分配量]
+    N --> O([返回AGAIN])
+    class A,M term
+    class B,D,I,L cond
+    class C,E,O err
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26

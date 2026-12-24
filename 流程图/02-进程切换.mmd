@@ -1,0 +1,34 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([时钟中断或系统调用保存现场]) --> B[将栈帧地址记入当前进程的PCB]
+    B --> C[处理中断]
+    C --> D{{"当前进程为运行态？"}}
+    D -->|是| E{{"队列非空且需切换进程？"}}
+    E -->|否| F[取原进程的栈帧地址]
+    E -->|是| G[将原进程置为就绪态]
+    D -->|否| H{{"就绪队列为空？"}}
+    G --> H
+    H -->|是| I[选取0号进程idle]
+    H -->|否| J[取出就绪进程]
+    I --> K[置为运行态，时间片计数清零]
+    J --> K
+    K --> L[更新ESP0，切换CR3]
+    L --> N[取选中进程的栈帧地址]
+    F --> O[恢复现场]
+    N --> O
+    O --> P([执行iretd返回])
+    class A,P term
+    class D,E,H cond
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26

@@ -1,0 +1,33 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([调用frame_init]) --> B[从0x5000取条目数，从0x5004读内存分布表]
+    B --> C[在低64 MiB内跳过内核及其以下区域]
+    C --> D[第一次遍历，标记完整落在可用区的页]
+    D --> E[第二次遍历，清除与保留区相交的页标记]
+    E --> F[按页号从小到大压栈，累计空闲页数]
+    F --> G([空闲页栈建立完毕])
+    G -.->|申请一页| H[调用frame_alloc]
+    G -.->|归还一页| I[调用frame_free]
+    H --> J{{"空闲页数为0？"}}
+    J -->|是| K([返回空指针])
+    J -->|否| L[空闲页数减1，取出栈顶页号]
+    L --> M([返回页号乘4096所得的物理地址])
+    I --> N[物理地址除以4096，取页号]
+    N --> O[将页号写入栈顶，空闲页数加1]
+    O --> P([归还结束])
+    class A,G,M,P term
+    class J cond
+    class K err
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26

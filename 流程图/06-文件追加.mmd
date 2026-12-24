@@ -1,0 +1,36 @@
+---
+config:
+  flowchart:
+    htmlLabels: false
+    wrappingWidth: 480
+    rankSpacing: 21
+    nodeSpacing: 24
+    padding: 6
+    subGraphTitleMargin:
+      bottom: 16
+---
+flowchart TD
+    A([运行fstest]) --> B[建立并进入/verify，核对工作目录]
+    B --> C[按相对路径创建note，先写入510字节]
+    C --> D[取文件长度为偏移，追加hello-os32共10字节]
+    D --> E[读第一个扇区，在偏移510处写入前2字节]
+    E --> F[写回第一个扇区，将缓冲区清零]
+    F --> G[写入剩下的8字节，写回第二个扇区]
+    G --> H[将长度520写回i节点，更新内存中的i节点表]
+    H --> I[列出目录，核对文件名和长度，按绝对路径读回]
+    I --> J{{"前510字节和追加的10字节均相符？"}}
+    J -->|否| K([返回1])
+    J -->|是| L[删除note，返回根目录，删除并核对/verify]
+    L --> M{{"/persist已存在？"}}
+    M -->|否| N[创建文件，写入9字节的reboot-ok]
+    M -->|是| O[读取9字节，核对长度及内容]
+    N --> P{{"操作成功？"}}
+    O --> P
+    P -->|是| Q([输出fstest PASS，返回0])
+    P -->|否| K
+    class A,Q term
+    class J,M,P cond
+    class K err
+    classDef term fill:#e1f1ee,stroke:#247269,color:#163e38
+    classDef cond fill:#e5eff8,stroke:#396787,color:#193b54
+    classDef err fill:#fff2e7,stroke:#ab6944,color:#733d26
